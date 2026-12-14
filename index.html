@@ -245,6 +245,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const store={get(k,d){try{const v=localStorage.getItem('steward-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('steward-'+k,JSON.stringify(v))}catch(e){}}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
 
+/* Sections kept in the code but hidden from menus for now. Remove an id here to bring it back. */
+const HIDDEN=['human','remix','prompts','feedback'];
 const S=[
  {id:'ask',name:'Ask a Question',short:'Ask',d:'Anonymous questions and short 1:1 time.',x:80,y:392,lx:18,ly:6},
  {id:'voices',name:'About IN-SPARK',short:'About',d:'Five universities redesigning educator preparation for human-centered AI.',x:210,y:330,lx:-20,ly:34,anchor:'middle'},
@@ -256,9 +258,10 @@ const S=[
  {id:'partners',name:'The IN-SPARK Network',short:'Network',d:'How the five campuses connect and share resources.',x:510,y:62,lx:-16,ly:-16,anchor:'end'}
 ];
 
-$('#nav').innerHTML=[{id:'home',short:'Home'},...S].map(s=>`<a href="#${s.id}" data-v="${s.id}">${s.short}</a>`).join('');
+const SV=S.filter(s=>!HIDDEN.includes(s.id));
+$('#nav').innerHTML=[{id:'home',short:'Home'},...SV].map(s=>`<a href="#${s.id}" data-v="${s.id}">${s.short}</a>`).join('');
 const B={ask:['Help Desk','var(--c1)','?'],voices:['Town Square','var(--c2)','!'],human:['Schoolhouse','var(--c3)','A'],remix:['Remix Lab','var(--c4)','R'],prompts:['Prompt Studio','var(--c5)','>'],feedback:['Feedback Cafe','var(--c6)','F'],plc:['PLC Hall','var(--c7)','P'],partners:['Bridge Station','var(--c8)','B']};
-$('#dir').innerHTML=S.map(s=>`<a class="dcard${s.future?' future':''}" href="#${s.id}"><span class="ic" style="background:${B[s.id][1]}">${esc(B[s.id][2])}</span><span><b>${B[s.id][0]}</b><h3>${s.name}</h3><p>${s.d}</p></span></a>`).join('');
+$('#dir').innerHTML=SV.map(s=>`<a class="dcard${s.future?' future':''}" href="#${s.id}"><span class="ic" style="background:${B[s.id][1]}">${esc(B[s.id][2])}</span><span><b>${B[s.id][0]}</b><h3>${s.name}</h3><p>${s.d}</p></span></a>`).join('');
 S.forEach(s=>{const v=document.querySelector('#v-'+s.id+' .wrap');const t=document.querySelector('#v-'+s.id+' .tag');if(t){t.textContent=B[s.id][0];t.style.background=B[s.id][1]}if(v)v.insertAdjacentHTML('afterbegin','<a class="back" href="#home">&larr; Back to the village</a><br>')});
 /* 3D village */
 const stage=$('#stage'),labelsEl=$('#labels');
@@ -346,7 +349,7 @@ function build3d(){
      add(g,box(.4,9,.4),M(0xf2b51d),8.4,4.5,-2.6);add(g,box(6,.35,.35),M(0xf2b51d),6.6,9,-2.6);add(g,cyl(.03,.03,2.6,4),0x333333,4.4,7.6,-2.6);add(g,box(.6,.5,.6),M(0x8a94a6),4.4,6.1,-2.6);
      add(g,box(3,2.6,2.6),glass,9,1.3,1.2);add(g,box(3.1,.2,2.7),WHITE,9,2.65,1.2);
      [-.8,0,.8].forEach(z=>add(g,new T.ConeGeometry(.22,.6,10),M(0xff7a1a),6.6,.3,z));return 10.4}}};
- Object.entries(B3).forEach(([id,o])=>{const g=new T.Group();g.position.set(...o.p);g.rotation.y=o.rot||0;g.scale.setScalar(BS);const top=o.make(g);g.traverse(c=>c.userData.go=id);scene.add(g);bld[id]={g,lift:0,y:o.p[1]};anchors[id]=V(o.p[0],top*BS+.3,o.p[2]);foot.push([o.p[0],o.p[2],o.f*BS+3])});
+ Object.entries(B3).forEach(([id,o])=>{const g=new T.Group();g.position.set(...o.p);g.rotation.y=o.rot||0;g.scale.setScalar(BS);const top=o.make(g);if(!HIDDEN.includes(id))g.traverse(c=>c.userData.go=id);scene.add(g);bld[id]={g,lift:0,y:o.p[1]};anchors[id]=V(o.p[0],top*BS+.3,o.p[2]);foot.push([o.p[0],o.p[2],o.f*BS+3])});
  anchors.partners.set(5.4,9,23);
  /* road bridge where the main road crosses the river */
  {let best=null;for(let i=0;i<=200;i++){const p=road.getPointAt(i/200);for(let j=0;j<=100;j++){const q=river.getPointAt(j/100);const d=Math.hypot(p.x-q.x,p.z-q.z);if(!best||d<best.d)best={d,u:i/200,p}}}
@@ -380,7 +383,7 @@ function build3d(){
  let n=0;const placed=[];for(let k=0;k<900&&n<42;k++){const x=(rnd()-.5)*94,z=(rnd()-.5)*66;if(blocked(x,z)||placed.some(([a,b])=>Math.hypot(x-a,z-b)<4.2))continue;placed.push([x,z]);tree(scene,x,z,1+rnd()*.5);n++}
  for(let i=0;i<7;i++){const p=road.getPointAt(.07+i*.14);const t=road.getTangentAt(.07+i*.14);const x=p.x-t.z*3.6,z=p.z+t.x*3.6;add(scene,cyl(.05,.05,2,6),0x7a8290,x,1,z);add(scene,new T.SphereGeometry(.18,8,6),new T.MeshStandardMaterial({color:0xfff3c4,emissive:0xffd76e,emissiveIntensity:0}),x,2.1,z).userData.lamp=1}
  /* labels */
- const lab={},RISE=(W()||innerWidth)<600?16:22;let hover=null;Object.keys(B3).forEach(id=>{const b=document.createElement('button');b.type='button';b.className='lbl'+(id==='voices'?' big':'');b.dataset.go=id;const st=document.createElement('span');st.className='stem';b.append(st);
+ const lab={},RISE=(W()||innerWidth)<600?16:22;let hover=null;Object.keys(B3).filter(id=>!HIDDEN.includes(id)).forEach(id=>{const b=document.createElement('button');b.type='button';b.className='lbl'+(id==='voices'?' big':'');b.dataset.go=id;const st=document.createElement('span');st.className='stem';b.append(st);
   const i=document.createElement('i');i.style.background='#'+HEX[id].toString(16).padStart(6,'0');b.append(i,document.createTextNode(B[id][0]));b.setAttribute('aria-label',B[id][0]+': '+S.find(s=>s.id===id).name);
   b.addEventListener('click',()=>location.hash=id);b.addEventListener('mouseenter',()=>hover=id);b.addEventListener('mouseleave',()=>hover=null);labelsEl.append(b);lab[id]=b});
  /* picking */
@@ -403,15 +406,15 @@ function build3d(){
   cars.forEach(o=>{const u=((o.u+t*o.s*60)%1+1)%1,p=o.c.getPointAt(u),tg=o.c.getTangentAt(u),off=o.s>0?1:-1;o.m.position.set(p.x-tg.z*off*1.3,1,p.z+tg.x*off*1.3);o.m.rotation.y=Math.atan2(-tg.z,tg.x)+(o.s<0?Math.PI:0)});
   taxis.forEach(o=>{const a=t*o.sp+o.o;o.t.g.position.set(o.cx+Math.cos(a)*o.r,o.y+Math.sin(t*1.5+o.o)*.4,o.cz+Math.sin(a)*o.r*.5);o.t.g.rotation.y=-a+(o.sp>0?-Math.PI/2:Math.PI/2);o.t.rot.forEach(r=>r.rotation.y+=dt*30)});
   blades.forEach(b=>b.rotation.z+=dt*1.2);blinks.forEach(b=>b.material.emissiveIntensity=.35+.5*(Math.sin(t*3)>0?1:0));
-  Object.entries(bld).forEach(([id,b])=>{b.lift+=((hover===id?.5:0)-b.lift)*.18;b.g.position.y=b.y+b.lift;lab[id].classList.toggle('hot',hover===id)});
-  const w=W(),h=H(),L=[];Object.entries(anchors).forEach(([id,p])=>{v.copy(p);v.y+=bld[id].lift;v.project(cam);const el=lab[id];if(v.z>1){el.style.display='none';return}el.style.display='';L.push({id,el,x:(v.x+1)/2*w,by:(1-v.y)/2*h,w:el.offsetWidth,h:el.offsetHeight})});
+  Object.entries(bld).forEach(([id,b])=>{b.lift+=((hover===id?.5:0)-b.lift)*.18;b.g.position.y=b.y+b.lift;lab[id]&&lab[id].classList.toggle('hot',hover===id)});
+  const w=W(),h=H(),L=[];Object.entries(anchors).forEach(([id,p])=>{if(!lab[id])return;v.copy(p);v.y+=bld[id].lift;v.project(cam);const el=lab[id];if(v.z>1){el.style.display='none';return}el.style.display='';L.push({id,el,x:(v.x+1)/2*w,by:(1-v.y)/2*h,w:el.offsetWidth,h:el.offsetHeight})});
   L.sort((a,b)=>b.by-a.by);const placed=[];L.forEach(o=>{let y=o.by-RISE;for(let k=0;k<8;k++){const hit=placed.find(p=>Math.abs(o.x-p.x)<(o.w+p.w)/2+6&&Math.abs(y-p.y)<(o.h+p.h)/2+5);if(!hit)break;y=hit.y-(o.h+hit.h)/2-6}y=Math.max(y,o.h/2+6);o.y=y;placed.push(o);
    o.el.style.transform=`translate(${o.x-o.w/2}px,${y-o.h/2}px)`;o.el.firstChild.style.height=Math.max(0,o.by-y-o.h/2)+'px'});
   R.render(scene,cam)};
  frame();
 }
 /* routing */
-function route(){const id=(location.hash||'#home').slice(1);const v=document.getElementById('v-'+id)?id:'home';
+function route(){const id=(location.hash||'#home').slice(1);const v=document.getElementById('v-'+id)&&!HIDDEN.includes(id)?id:'home';
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
  document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);if(a.dataset.v===v)a.scrollIntoView({block:'nearest',inline:'nearest'})});
  window.scrollTo(0,0)}
