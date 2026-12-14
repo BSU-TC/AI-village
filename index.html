@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Village</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hopeful, friendly, a little playful; the future as a neighborhood you can walk into
+   IDEA: a future village where every building houses one part of IN-SPARK work at Ball State
+   PICTURE: an illustrated main street skyline (help desk, plaza, schoolhouse, lab, studio, cafe, hall, station) with a monorail, drone and shuttle; it becomes a lit night town in dark mode
+   COLOUR and TYPE: sky blue and grass, white buildings with one colour each, Ball State cardinal on the schoolhouse and buttons; Outfit + Nunito Sans
+   LAYOUT: title band, full-width town (scrolls sideways on phones), then a building directory; each section page carries its building's sign */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f8fb,#0f1522);--card:light-dark(#ffffff,#18202f);--ink:light-dark(#152033,#e8eef7);--soft:light-dark(#56627a,#9fabc2);
+--line:light-dark(#dbe4ee,#283247);--tint:light-dark(#eef4f9,#1d2638);--red:light-dark(#ba0c2f,#ff5d74);--blue:light-dark(#1b6fd6,#7fb2ff);
+--sky1:light-dark(#9fd8ff,#0b1630);--sky2:light-dark(#eaf7ff,#27345a);--hill:light-dark(#b6e2a8,#1b3330);--hill2:light-dark(#93d18a,#16302a);
+--grass:light-dark(#7cc673,#14291f);--road:light-dark(#5f6876,#232a36);--wall:light-dark(#ffffff,#2a3449);--wall2:light-dark(#e9eef5,#222b3d);
+--win:light-dark(#cfe9fb,#ffd76e);--sun:light-dark(#ffd23f,#f2f0e6);--cloud:light-dark(#ffffff,#3a4668);
+--c1:#1fa59a;--c2:#ff7a59;--c3:#ba0c2f;--c4:#f2b51d;--c5:#2f7fe0;--c6:#ef8a2a;--c7:#3a9d5d;--c8:#8a94a6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;font-weight:800;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(36px,5.2vw,52px)}h2{font-size:clamp(28px,3.6vw,38px)}h3{font-size:20px;font-weight:700;line-height:1.2}
+p{max-width:68ch}a{color:var(--blue)}
+.band{padding:clamp(24px,4vw,56px) max(4vw,14px)}.wrap{max-width:1240px;margin:0 auto}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:16px;max-width:1240px;margin:0 auto;padding:8px max(4vw,14px)}
+.brand{display:flex;align-items:center;gap:10px;font:800 19px Outfit,sans-serif;color:var(--ink);text-decoration:none;flex:none}
+.scroll{overflow-x:auto;display:flex;gap:4px;scrollbar-width:none}.scroll a{flex:none}
+nav a{padding:10px 12px;border-radius:999px;text-decoration:none;color:var(--soft);font-size:14px;font-weight:700;min-height:44px;display:flex;align-items:center}
+nav a.on{background:var(--ink);color:var(--card)}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.bld:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.view{display:none}.view.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+@keyframes pod{from{transform:translateX(-160px)}to{transform:translateX(1260px)}}
+@keyframes bus{from{transform:translateX(1260px)}to{transform:translateX(-160px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes hover{50%{transform:translateY(-8px)}}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px 48px;align-items:end}
+.lede{font-size:17px;color:var(--soft)}
+.kick{font-weight:700;color:var(--red);font-size:15px}
+.town-wrap{overflow-x:auto;border-radius:22px;margin-top:24px;box-shadow:0 30px 50px -40px rgba(10,30,60,.6);scrollbar-width:thin}
+.town{display:block;width:100%;min-width:900px;height:auto;aspect-ratio:1200/560}
+.bld{cursor:pointer;outline:none}.bld>g{transition:transform .25s ease}.bld:hover>g,.bld:focus>g{transform:translateY(-8px)}
+.sign rect{fill:var(--card);stroke:var(--line)}.sign text{font:800 17px Outfit,sans-serif;fill:var(--ink)}
+.bld:hover .sign rect,.bld:focus .sign rect{fill:var(--ink)}.bld:hover .sign text,.bld:focus .sign text{fill:var(--card)}
+.pod{animation:pod 22s linear infinite}.bus{animation:bus 16s linear infinite}.gear{animation:spin 6s linear infinite;transform-box:fill-box;transform-origin:center}.drone{animation:hover 3s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.view.on,.pod,.bus,.gear,.drone{animation:none}.bld>g{transition:none}}
+.hint{font-size:13px;color:var(--soft);margin-top:8px}
+.dir{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.dcard{display:flex;gap:14px;align-items:flex-start;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;transition:transform .2s,border-color .2s}
+.dcard:hover{transform:translateY(-3px);border-color:var(--ink)}
+.dcard .ic{flex:none;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font:800 20px Outfit,sans-serif}
+.dcard b{display:block;font:700 13px "Nunito Sans",sans-serif;color:var(--soft)}.dcard h3{margin:2px 0 4px;font-size:18px}.dcard p{margin:0;font-size:14px;color:var(--soft)}
+.dcard.future{border-style:dashed;background:transparent}
+/* section pages */
+.sheet{position:relative;background:var(--card);border-radius:24px;padding:clamp(22px,4vw,48px);border:1px solid var(--line)}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:700;text-decoration:none;margin-bottom:6px}
+.btn{font:700 15px "Nunito Sans",sans-serif;border:0;border-radius:999px;padding:12px 20px;min-height:44px;cursor:pointer;background:var(--red);color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+.btn.alt{background:var(--tint);color:var(--ink);border:1px solid var(--line)}.btn.sm{padding:8px 14px;font-size:14px}.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
+.card{position:relative;background:var(--card);border-radius:18px;padding:20px;border:1px solid var(--line)}
+.card p{margin:.3em 0 0;color:var(--soft);font-size:15px}
+.note{font-size:13px;color:var(--soft)}
+.sec-head{margin-bottom:18px}
+.tag{display:inline-flex;align-items:center;gap:8px;font:800 14px Outfit,sans-serif;padding:6px 14px;border-radius:999px;color:#fff;background:var(--ink)}
+label{font-weight:700;font-size:14px;display:block;margin:12px 0 6px}
+input,textarea,select{font:16px "Nunito Sans",sans-serif;width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+textarea{min-height:110px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;font:700 14px "Nunito Sans",sans-serif;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.ba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.ba>div{padding:18px 20px}.ba .b{background:var(--tint)}.ba .a{background:var(--card)}
+.ba h4{margin:0 0 6px;font:800 14px Outfit,sans-serif;color:var(--soft)}.ba .a h4{color:var(--red)}.ba p{margin:0;font-size:15px}
+.steps{display:flex;gap:8px;margin:14px 0}.steps button{flex:1;height:8px;border:0;border-radius:4px;background:var(--line);cursor:pointer;padding:0;min-height:8px}
+.steps button.on{background:var(--red)}
+pre{white-space:pre-wrap;background:var(--tint);padding:16px;border-radius:14px;font:15px/1.5 ui-monospace,Menlo,monospace;margin:10px 0;overflow-x:auto}
+.wall{columns:3 240px;column-gap:16px}
+.sticky{break-inside:avoid;margin:0 0 16px;padding:16px 18px;border-radius:18px 18px 18px 6px;background:var(--tint);border:1px solid var(--line)}
+.sticky>div:first-child{font-size:16px;font-weight:600}
+.sticky.t-jobs{border-top:5px solid var(--c2)}.sticky.t-grading{border-top:5px solid var(--c5)}.sticky.t-struggle{border-top:5px solid var(--c7)}.sticky.t-other{border-top:5px solid var(--c8)}
+.sticky .reply{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--card);font-size:14px}
+.sticky .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--soft)}
+.sort{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.bin{border-radius:18px;padding:16px;min-height:220px;border:2px dashed var(--line)}.bin.ai{background:light-dark(#eef5ff,#18233a)}.bin.hu{background:light-dark(#fff1f3,#2c1c26)}
+.bin h3{font-size:19px}.task{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 12px;margin:8px 0;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:15px}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.flow .card h3{display:flex;gap:10px;align-items:center}
+.sched{list-style:none;padding:0;margin:0}.sched li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;padding:16px 0;border-bottom:1px solid var(--line)}
+.sched time{font:800 22px Outfit,sans-serif;white-space:nowrap;color:var(--red)}
+.lock{border:2px dashed var(--line);border-radius:18px;padding:22px}
+footer{color:var(--soft);font-size:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:12px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9}.toast.on{opacity:1}
+@media(max-width:960px){.dir{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.two,.flow,.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ba,.sort{grid-template-columns:minmax(0,1fr)}.sched li{grid-template-columns:minmax(0,1fr);gap:4px}}
+@media(max-width:480px){.dir{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;height:clamp(460px,70vh,760px);border-radius:28px;overflow:hidden;margin-top:24px;background:linear-gradient(180deg,light-dark(#cfe8f4,#0b1630),light-dark(#f2f8fb,#27345a) 75%);box-shadow:0 30px 50px -40px rgba(10,30,60,.6)}
+.stage canvas{display:block;width:100%;height:100%;cursor:grab}.stage canvas:active{cursor:grabbing}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:7px;white-space:nowrap;font:800 13px Outfit,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--card) 92%,transparent);border:1.5px solid var(--line);border-radius:10px;padding:5px 10px 5px 8px;min-height:30px;cursor:pointer;box-shadow:0 6px 14px -8px rgba(0,0,0,.45);transition:background .15s,color .15s;will-change:transform}
+.lbl i{width:5px;height:16px;border-radius:3px;flex:none}
+.lbl .stem{display:none;position:absolute;left:50%;top:100%;width:2px;margin-left:-1px;background:currentColor;opacity:.45;pointer-events:none}
+.lbl .stem::after{content:"";position:absolute;left:50%;bottom:-4px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--card);border:2px solid currentColor}.lbl.hot,.lbl:hover{background:var(--ink);color:var(--card)}
+.lbl.big{font-size:17px;padding:8px 14px 8px 10px}
+.stage-ctl{position:absolute;right:14px;bottom:14px;display:flex;gap:8px;z-index:2}
+.stage-ctl .btn{box-shadow:0 6px 14px -8px rgba(0,0,0,.5)}
+.stage.nogl::after{content:"The 3D village needs WebGL. Use the directory below to visit each building.";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-weight:700;color:var(--ink)}
+.stage.nogl .stage-ctl{display:none}
+@media(max-width:600px){.stage{height:420px;border-radius:20px}.lbl{font-size:12px;padding:4px 8px 4px 6px;min-height:28px}.lbl.big{font-size:14px}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+<header><div class="top">
+  <a class="brand" href="#home"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="12" width="9" height="16" rx="2" fill="var(--c1)"/><rect x="11" y="5" width="9" height="23" rx="2" fill="var(--c3)"/><rect x="20" y="10" width="8" height="18" rx="2" fill="var(--c5)"/><rect x="14" y="9" width="3" height="3" fill="#fff"/><rect x="14" y="15" width="3" height="3" fill="#fff"/></svg>AI Village</a>
+  <nav class="scroll" id="nav"></nav>
+</div></header>
+
+<main>
+<section class="view" id="v-home">
+  <div class="band" style="padding-bottom:20px"><div class="wrap">
+    <div class="hero">
+      <div><div class="kick">IN-SPARK &middot; Ball State Teachers College &middot; Spring 2027</div><h1>Welcome to AI Village</h1></div>
+      <div><p class="lede" style="margin-top:0">A small town for exploring human-centered AI in educator preparation. Through IN-SPARK, five Indiana universities are redesigning how future teachers learn to use AI well. Tap a building to walk in.</p>
+      <div class="row"><a class="btn" href="#voices">About IN-SPARK</a><a class="btn alt" href="#ask">Ask a question</a></div></div>
+    </div>
+    <div class="stage" id="stage" aria-label="3D AI Village: drag to spin, tap a building to enter"><div class="labels" id="labels"></div><div class="stage-ctl"><button class="btn alt sm" id="resetBtn" type="button">Reset view</button></div></div>
+    <p class="hint">Drag to look around, scroll or pinch to zoom, and tap a building or its sign to walk in.</p>
+  </div></div>
+  <div class="band" style="padding-top:12px"><div class="wrap">
+    <h2>Village directory</h2>
+    <div class="dir" id="dir"></div>
+    <p class="note" style="margin-top:16px">Prototype. All content is sample content.</p>
+  </div></div>
+</section>
+
+<section class="view" id="v-ask"><div class="band"><div class="wrap sheet">
+  <div class="sec-head"><div><span class="tag">Help Desk</span><h2>Ask a question</h2><p class="lede">No question is too basic. Ask anonymously about AI in your courses or about IN-SPARK at Ball State, or book a short 1:1.</p></div></div>
+  <div class="two">
+    <form class="card" id="askForm">
+      <h3>Send a question</h3>
+      <label for="qRole">I am a</label>
+      <select id="qRole"><option>Faculty member</option><option>Student</option><option>Staff</option></select>
+      <label for="qText">Your question</label>
+      <textarea id="qText" placeholder="e.g. How do I start using Gemini to give feedback without losing my voice?" required></textarea>
+      <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="qAnon" checked style="width:20px;min-height:20px"> Send anonymously</label>
+      <div class="row" style="margin-top:14px"><button class="btn" type="submit">Send question</button></div>
+      <div id="qList" style="margin-top:14px"></div>
+    </form>
+    <div class="card">
+      <h3>Book a private 1:1</h3>
+      <p>30 minutes, your office or Zoom. Bring a syllabus, an assignment, or just your questions.</p>
+      <label>Pick a time (sample week)</label>
+      <div class="row" id="slots"></div>
+      <p id="slotMsg" class="note" aria-live="polite" style="margin-top:12px"></p>
+      <p class="note">Prototype: booking will connect to a real calendar later.</p>
+    </div>
+  </div>
+</div></div></section>
+
+<section class="view" id="v-remix"><div class="band"><div class="wrap sheet">
+  <div class="sec-head"><div><span class="tag">For faculty</span><h2>Assignment Remix Lab</h2><p class="lede">Same learning outcomes, higher-level thinking. See how familiar assignments change when AI does the lookup work, then remix one of yours.</p></div></div>
+  <div id="baList" style="display:grid;gap:16px"></div>
+  <div class="card" style="margin-top:28px">
+    <h3>Remix my assignment</h3>
+    <label for="rTask">Describe your current assignment</label>
+    <textarea id="rTask" placeholder="e.g. Students read a picture book and write a one-page summary."></textarea>
+    <label>Choose a remix move</label>
+    <div class="row" id="moves"></div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="rGo" type="button">Show remix ideas</button></div>
+    <div id="rOut" aria-live="polite"></div>
+  </div>
+</div></div></section>
+
+<section class="view" id="v-prompts"><div class="band"><div class="wrap sheet">
+  <div class="sec-head"><div><span class="tag">Model the thinking</span><h2>Show Your Prompts</h2><p class="lede">Using AI well takes judgment. Here a faculty member shows students every step of building a rubric with AI, including what they rejected and why.</p></div></div>
+  <div class="card">
+    <div class="steps" id="pSteps"></div>
+    <div id="pBody"></div>
+    <div class="row" style="margin-top:12px"><button class="btn alt sm" id="pPrev" type="button">Previous</button><button class="btn sm" id="pNext" type="button">Next step</button></div>
+  </div>
+  <p class="note" style="margin-top:12px">Sample walkthrough. Faculty will be able to submit their own prompt journeys.</p>
+</div></div></section>
+
+<section class="view" id="v-voices"><div class="band"><div class="wrap sheet">
+  <div class="sec-head"><div><span class="tag">Town Square</span><h2>About IN-SPARK</h2><p class="lede">IN-SPARK is a five-institution consortium, funded by Lilly Endowment, that is redesigning educator preparation programs for human-centered AI use from 2027 to 2031. Ball State leads the work.</p></div></div>
+  <div class="list" id="inst" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))"></div>
+  <h3 style="margin-top:28px">What guides the work</h3>
+  <div class="list" id="princ"></div>
+  <h3 style="margin-top:28px">Spring 2027: getting started</h3>
+  <ul class="sched" id="launch"></ul>
+  <p class="note">Spring 2027 items are early planning notes and will be confirmed with the IN-SPARK team.</p>
+</div></div></section>
+
+<section class="view" id="v-human"><div class="band"><div class="wrap sheet">
+  <div class="sec-head"><div><span class="tag">Reassurance</span><h2>What only teachers can do</h2><p class="lede">AI will take parts of teaching, mostly the parts teachers dislike. Sort each task, then compare with a suggested view.</p></div></div>
+  <div class="sort">
+    <div class="bin ai"><h3>AI can help with this</h3><div id="binAI"></div></div>
+    <div class="bin hu"><h3>This stays human</h3><div id="binHu"></div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Tasks to sort</h3><div id="pool"></div><div class="row" style="margin-top:10px"><button class="btn alt sm" id="sReveal" type="button">Show a suggested view</button><button class="btn alt sm" id="sReset" type="button">Start over</button></div><p id="sMsg" class="note" aria-live="polite"></p></div>
+</div></div></section>
+
+<section class="view" id="v-feedback"><div class="band"><div class="wrap sheet">
+  <div class="sec-head"><div><span class="tag">Human in the loop</span><h2>Faster feedback that stays personal</h2><p class="lede">Students want quick, detailed feedback and they want it from you. This model gives both.</p></div></div>
+  <div class="flow" id="flow"></div>
+  <div class="card" style="margin-top:20px">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">Conversation starter for feedback meetings</h3><button class="btn alt sm" id="copyScript" type="button">Copy</button></div>
+    <pre id="script">I used AI to help me look closely at your work, and then I read it myself.
+Here is what the AI noticed: [two strengths, one area to grow].
+Here is what I noticed that it missed: [your own observation].
+Which of these do you agree with? What would you push back on?
+Let's choose one thing to focus on for your next draft.</pre>
+  </div>
+</div></div></section>
+
+<section class="view" id="v-plc"><div class="band"><div class="wrap sheet">
+  <div class="sec-head"><div><span class="tag">PLC Hall</span><h2>Updates and communities</h2><p class="lede">Short AI updates for faculty every week or two, plus IN-SPARK communities of practice that bring colleagues together by licensure area.</p></div></div>
+  <ul class="sched" id="sched"></ul>
+  <p class="note">Sample schedule for Spring 2027. Dates will be confirmed.</p>
+</div></div></section>
+
+<section class="view" id="v-partners"><div class="band"><div class="wrap sheet">
+  <div class="sec-head"><div><span class="tag">Bridge Station</span><h2>The IN-SPARK network</h2><p class="lede">Bridge Station is where the campuses connect. Each institution has a faculty member helping launch the work this spring, and resources are shared through a common Learning Hub.</p></div></div>
+  <div class="list" id="play"></div>
+  <p class="note" style="margin-top:16px">The bridge is still under construction: more shared resources will open here as the project grows.</p>
+</div></div></section>
+</main>
+
+<footer class="band"><div class="wrap row" style="justify-content:space-between"><span>AI Village &middot; IN-SPARK at Ball State Teachers College</span><span>Prototype v0.2</span></div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('steward-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('steward-'+k,JSON.stringify(v))}catch(e){}}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
+
+const S=[
+ {id:'ask',name:'Ask a Question',short:'Ask',d:'Anonymous questions and short 1:1 time.',x:80,y:392,lx:18,ly:6},
+ {id:'voices',name:'About IN-SPARK',short:'About',d:'Five universities redesigning educator preparation for human-centered AI.',x:210,y:330,lx:-20,ly:34,anchor:'middle'},
+ {id:'human',name:'What Only Teachers Can Do',short:'Human core',d:'Sort tasks: what AI helps with, what stays human.',x:350,y:368,lx:18,ly:6},
+ {id:'remix',name:'Assignment Remix Lab',short:'Remix Lab',d:'Before and after assignment redesigns, plus a remix tool.',x:500,y:298,lx:-16,ly:-18,anchor:'end'},
+ {id:'prompts',name:'Show Your Prompts',short:'Show your prompts',d:'Step through how a rubric was built with AI.',x:370,y:222,lx:-18,ly:6,anchor:'end'},
+ {id:'feedback',name:'Human-in-the-Loop Feedback',short:'Feedback',d:'Faster AI-supported feedback, delivered personally.',x:200,y:180,lx:0,ly:-20,anchor:'middle'},
+ {id:'plc',name:'Updates and Communities',short:'Community',d:'Biweekly AI updates and communities of practice.',x:340,y:110,lx:18,ly:6},
+ {id:'partners',name:'The IN-SPARK Network',short:'Network',d:'How the five campuses connect and share resources.',x:510,y:62,lx:-16,ly:-16,anchor:'end'}
+];
+
+$('#nav').innerHTML=[{id:'home',short:'Home'},...S].map(s=>`<a href="#${s.id}" data-v="${s.id}">${s.short}</a>`).join('');
+const B={ask:['Help Desk','var(--c1)','?'],voices:['Town Square','var(--c2)','!'],human:['Schoolhouse','var(--c3)','A'],remix:['Remix Lab','var(--c4)','R'],prompts:['Prompt Studio','var(--c5)','>'],feedback:['Feedback Cafe','var(--c6)','F'],plc:['PLC Hall','var(--c7)','P'],partners:['Bridge Station','var(--c8)','B']};
+$('#dir').innerHTML=S.map(s=>`<a class="dcard${s.future?' future':''}" href="#${s.id}"><span class="ic" style="background:${B[s.id][1]}">${esc(B[s.id][2])}</span><span><b>${B[s.id][0]}</b><h3>${s.name}</h3><p>${s.d}</p></span></a>`).join('');
+S.forEach(s=>{const v=document.querySelector('#v-'+s.id+' .wrap');const t=document.querySelector('#v-'+s.id+' .tag');if(t){t.textContent=B[s.id][0];t.style.background=B[s.id][1]}if(v)v.insertAdjacentHTML('afterbegin','<a class="back" href="#home">&larr; Back to the village</a><br>')});
+/* 3D village */
+const stage=$('#stage'),labelsEl=$('#labels');
+const HEX={ask:0x1fa59a,voices:0xff7a59,human:0xba0c2f,remix:0xf2b51d,prompts:0x2f7fe0,feedback:0xef8a2a,plc:0x3a9d5d,partners:0x8a94a6};
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+try{if(window.THREE&&THREE.OrbitControls)build3d();else stage.classList.add('nogl')}catch(err){console.log(err);stage.classList.add('nogl')}
+function build3d(){
+ const T=THREE,W=()=>stage.clientWidth,H=()=>stage.clientHeight,V=(x,y,z)=>new T.Vector3(x,y,z);
+ const R=new T.WebGLRenderer({antialias:true,alpha:true});
+ R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(W(),H());R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+ stage.prepend(R.domElement);
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,W()/H(),.1,500);
+ const TGT=V(0,6,0);const home=()=>{const n=(W()||innerWidth)<600;cam.position.set(8,n?160:88,n?205:118);ctl&&ctl.target.copy(TGT)};
+ let ctl=null;home();
+ ctl=new T.OrbitControls(cam,R.domElement);ctl.target.copy(TGT);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.enablePan=false;
+ ctl.minDistance=40;ctl.maxDistance=200;ctl.minPolarAngle=.35;ctl.maxPolarAngle=1.18;ctl.minAzimuthAngle=-1.15;ctl.maxAzimuthAngle=1.15;ctl.update();
+ const hemi=new T.HemisphereLight(0xffffff,0x9fbf8a,.55);scene.add(hemi);
+ const sun=new T.DirectionalLight(0xfff6e8,.72);sun.position.set(-34,64,40);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+ Object.assign(sun.shadow.camera,{left:-64,right:64,top:52,bottom:-52,near:1,far:240});sun.shadow.bias=-.0004;sun.shadow.radius=3;scene.add(sun);
+ const amb=new T.AmbientLight(0xffffff,.1);scene.add(amb);
+ const cache={};const M=(c,o)=>{const k=c+(o?JSON.stringify(o):'');return cache[k]||(cache[k]=new T.MeshStandardMaterial(Object.assign({color:c,roughness:.75,metalness:0},o||{})))};
+ const WHITE=M(0xf1f3f5,{roughness:.55}),OFF=M(0xdde3e8),GREEN=M(0x9fca7e),GREEN2=M(0x7fb069),DARK=M(0x2c3a4a,{roughness:.3});
+ const winM=new T.MeshStandardMaterial({color:0xa9d8dc,emissive:0xffd76e,emissiveIntensity:0,roughness:.2,metalness:.1});
+ const glass=new T.MeshStandardMaterial({color:0xbfe6ee,transparent:true,opacity:.35,roughness:.05,metalness:.1,depthWrite:false});
+ const wc=document.createElement('canvas');wc.width=128;wc.height=128;{const x=wc.getContext('2d');x.fillStyle='#d9a26a';x.fillRect(0,0,128,128);for(let i=0;i<128;i+=8){x.fillStyle=i%16?'#c98f57':'#e2b07c';x.fillRect(i,0,3,128)}}
+ const wtex=new T.CanvasTexture(wc);wtex.wrapS=wtex.wrapT=T.RepeatWrapping;wtex.repeat.set(2,1);const WOOD=new T.MeshStandardMaterial({map:wtex,roughness:.8});
+ const add=(p,geo,m,x=0,y=0,z=0)=>{const o=new T.Mesh(geo,typeof m==='number'?M(m):m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
+ const box=(w,h,d)=>new T.BoxGeometry(w,h,d),cyl=(a,b,h,s=24)=>new T.CylinderGeometry(a,b,h,s);
+ const rr=(w,d,r)=>{const s=new T.Shape(),x=-w/2,y=-d/2;r=Math.min(r,w/2,d/2);s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+d-r);s.quadraticCurveTo(x+w,y+d,x+w-r,y+d);s.lineTo(x+r,y+d);s.quadraticCurveTo(x,y+d,x,y+d-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s};
+ const slabG=(w,d,h,r)=>{const g=new T.ExtrudeGeometry(rr(w,d,r),{depth:h,bevelEnabled:true,bevelThickness:.06,bevelSize:.06,bevelSegments:2,curveSegments:10});g.rotateX(-Math.PI/2);return g};
+ const slab=(p,w,d,h,r,m,x,y,z)=>add(p,slabG(w,d,h,r),m,x,y,z);
+ const tree=(p,x,z,s=1)=>{add(p,cyl(.12*s,.16*s,1.4*s,6),0x8a6a45,x,.7*s,z);add(p,new T.SphereGeometry(1*s,12,10),[GREEN2,M(0x93c47d),M(0x6aa05a)][Math.floor(Math.abs(x*7+z*3))%3],x,1.9*s,z).scale.y=1.15};
+ const bush=(p,x,y,z,s=.5)=>add(p,new T.SphereGeometry(s,10,8),M(0x76ad5c),x,y,z).scale.y=.7;
+ const garden=(p,w,d,r,y,x=0,z=0,n=4)=>{slab(p,w-2.4,d-2.4,.25,Math.max(r-1.2,.2),GREEN,x,y,z);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;bush(p,x+Math.cos(a)*(w/2-1.8),y+.45,z+Math.sin(a)*(d/2-1.8),.45)}};
+ const ribbon=(curve,w,y,mat,n=120)=>{const pos=[],idx=[];for(let i=0;i<=n;i++){const u=i/n,p=curve.getPointAt(u),t=curve.getTangentAt(u),nx=-t.z,nz=t.x,l=Math.hypot(nx,nz)||1;pos.push(p.x+nx/l*w/2,y,p.z+nz/l*w/2,p.x-nx/l*w/2,y,p.z-nz/l*w/2);if(i<n){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3)}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const m=new T.Mesh(g,typeof mat==='number'?M(mat):mat);m.receiveShadow=true;scene.add(m);return m};
+ /* ground */
+ slab(scene,102,74,2.6,9,M(0xeef1ec),0,-2.6,0);
+ slab(scene,100.4,72.4,.14,8.3,M(0xbddc9f),0,0,0);
+ const river=new T.CatmullRomCurve3([V(52,0,-16),V(34,0,-10),V(20,0,-1),V(11,0,10),V(5,0,22),V(1,0,40)]);
+ ribbon(river,12,.24,0xece6d6);ribbon(river,8.6,.27,M(0x8fc3e3,{roughness:.15,metalness:.1}));
+ const road=new T.CatmullRomCurve3([V(-52,0,27),V(-32,0,18),V(-14,0,10),V(2,0,5),V(16,0,4),V(32,0,6),V(52,0,0)]);
+ ribbon(road,5.4,.25,0xcfd5db);
+ const road2=new T.CatmullRomCurve3([V(-6,0,8),V(-9,0,22),V(-15,0,40)]);ribbon(road2,4.4,.255,0xcfd5db);
+ const walk=new T.CatmullRomCurve3([V(-52,0,-14),V(-32,0,-13),V(-16,0,-15),V(-5,0,-21),V(1,0,-36)]);ribbon(walk,2.6,.25,0xece6d6);
+ /* hills + turbines */
+ [[38,-34,18],[14,-35,13],[-32,-34,15]].forEach(([x,z,r])=>{const h=add(scene,new T.SphereGeometry(r,24,12,0,Math.PI*2,0,Math.PI/2),M(0xb2d78f),x,0,z);h.scale.set(1,.28,.4)});
+ const blades=[];[[30,-33,12],[39,-32,15],[46,-30,11]].forEach(([x,z,h])=>{add(scene,cyl(.12,.22,h,10),WHITE,x,h/2+1,z);add(scene,new T.SphereGeometry(.32,10,8),WHITE,x,h+1,z+.2);const b=new T.Group();b.position.set(x,h+1,z+.45);for(let i=0;i<3;i++){const bl=add(b,box(.22,h*.42,.06),WHITE,0,h*.21,0);const g=new T.Group();g.add(bl);g.rotation.z=i*Math.PI*2/3;b.add(g)}scene.add(b);blades.push(b)});
+ /* buildings */
+ const BS=1.32,bld={},anchors={},foot=[];const RF={ask:M(0x2bb3a6,{roughness:.5}),voices:M(0xff8a6a,{roughness:.5}),remix:M(0xf5c33b,{roughness:.5}),prompts:M(0x3d8bec,{roughness:.45}),feedback:M(0xf29a45,{roughness:.5}),plc:M(0x4caf6e,{roughness:.5})};
+ const B3={
+  remix:{p:[-22,0,-5],f:7,make:g=>{const w=11,d=7,r=3;for(let i=0;i<4;i++){const y=i*2.1;slab(g,w-.7,d-.7,1.6,r-.4,winM,0,y,0);slab(g,w,d,.45,r,i===3?RF.remix:WHITE,0,y+1.6,0)}
+     garden(g,w,d,r,8.45,0,0,5);tree(g,-2.5,-1,.7);
+     const fin=add(g,box(1,9.5,.8),WHITE,4.8,4.7,2.6);fin.rotation.z=-.32;
+     for(let i=0;i<2;i++){const y=i*2.1;slab(g,8.2,5.5,1.6,2,winM,5,y,4.6);slab(g,8.8,6,.45,2.4,i===1?RF.remix:WHITE,5,y+1.6,4.6)}garden(g,8.8,6,2.4,4.25,5,4.6,4);return 10.2}},
+  voices:{p:[3,0,-8],f:6,make:g=>{add(g,box(4.6,13,4),WOOD,.8,6.5,-.6);slab(g,6.4,5.4,13.4,1.6,WHITE,-1.6,0,-1.2);
+     const shell=g.children[g.children.length-1];shell.scale.set(.55,1,1);shell.position.x=-2.6;
+     add(g,box(1.4,1.8,.2),winM,.8,10,1.45);add(g,box(3,.25,1),WOOD,.8,9,1.8);
+     for(let i=0;i<3;i++){const y=i*2.2;slab(g,8.4,6.4,1.7,2.4,winM,1.6,y,2.6);slab(g,9,7,.45,2.8,i===2?RF.voices:WHITE,1.6,y+1.7,2.6)}add(g,box(4.9,.5,4.3),RF.voices,.8,13.2,-.6);
+     garden(g,9,7,2.8,6.6,1.6,2.6,5);tree(g,3.6,3.4,.7);tree(g,-.6,4.4,.6);
+     add(g,new T.CylinderGeometry(1.2,1.2,.3,20,1,false,0,Math.PI),DARK,-2.7,1.2,1.7).rotation.x=Math.PI/2;return 14.6}},
+  prompts:{p:[19,0,-19],f:6,make:g=>{const t1=add(g,new T.CylinderGeometry(3,3,19,32,1,false,0,Math.PI),WHITE,0,9.5,0);add(g,box(6,19,.3),winM,0,9.5,0);
+     const t2=add(g,new T.CylinderGeometry(2.4,2.4,15,32,1,false,Math.PI,Math.PI),M(0xbfe3e6,{roughness:.2,metalness:.1}),2.8,7.5,1.2);add(g,box(4.8,15,.2),WHITE,2.8,7.5,1.2);
+     for(let i=0;i<9;i++)add(g,box(.5,1.4,.12),winM,-1.6+i*.0,2+i*1.9,-2.99).visible=false;
+     slab(g,3.2,2.4,15.5,1.1,WHITE,-5.4,0,1.6);add(g,new T.CylinderGeometry(3.08,3.08,.5,32,1,false,0,Math.PI),RF.prompts,0,19.2,0);add(g,new T.CylinderGeometry(2.48,2.48,.5,32,1,false,Math.PI,Math.PI),RF.prompts,2.8,15.2,1.2);slab(g,3.3,2.5,.4,1.15,RF.prompts,-5.4,15.5,1.6);add(g,box(.4,13,.12),winM,-5.4,8,2.85);
+     add(g,cyl(.06,.06,3,6),0x666666,0,20.5,-1);const be=add(g,new T.SphereGeometry(.28,10,8),new T.MeshStandardMaterial({color:0xff4d5e,emissive:0xff4d5e,emissiveIntensity:.8}),0,22,-1);be.userData.blink=1;return 22.8}},
+  ask:{p:[-41,0,-9],f:5,make:g=>{add(g,box(7,6.4,6),WHITE,0,3.2,0);for(let i=0;i<3;i++)add(g,box(7.08,.9,6.08),winM,0,1.4+i*1.9,0);for(let i=0;i<3;i++)add(g,box(7.12,.2,6.12),WHITE,0,1.95+i*1.9,0);
+     const bar=add(g,new T.CylinderGeometry(2.2,2.2,4.6,24,1,false,0,Math.PI),RF.ask,0,6.4,0);add(g,box(7.2,.3,6.2),RF.ask,0,6.45,0);bar.rotation.z=Math.PI/2;bar.rotation.y=Math.PI/2;
+     add(g,box(1.6,2.2,.3),M(HEX.ask),0,1.1,3.05);add(g,new T.SphereGeometry(.45,12,10),new T.MeshStandardMaterial({color:HEX.ask,emissive:HEX.ask,emissiveIntensity:.5}),2.4,7.2,1.6).userData.blink=1;return 9.4}},
+  human:{p:[-34,0,18],f:5.5,make:g=>{add(g,box(7,2.4,6),WHITE,0,1.2,0);add(g,box(7,4.4,6),WOOD,0,4.6,0);
+     const rf=add(g,box(7.6,.35,7),M(0xba0c2f),0,7.4,0);rf.rotation.x=.28;const pv=add(g,box(4.8,.12,4.2),M(0x23364f,{roughness:.25,metalness:.3}),0,7.75,.2);pv.rotation.x=.28;
+     add(g,box(2.4,2.6,.15),winM,1.6,4.4,3.02);add(g,box(1.2,1.6,.15),winM,-2.2,5,3.02);add(g,box(1.2,2,.2),M(0xc96a3b),-1.4,1,3.02);
+     add(g,box(3,.25,1.4),WOOD,1.6,.2,3.8);add(g,box(.1,2,6.1),winM,3.52,1.3,0);return 9.6}},
+  feedback:{p:[25,0,22],f:6,make:g=>{add(g,box(8,2.4,6.4),M(0xd5774f),0,1.2,0);for(let i=0;i<3;i++)add(g,box(.12,1.6,.12),WHITE,-1+i*.7,1.2,3.26);add(g,box(2.6,1.6,.12),winM,2,1.3,3.22);
+     slab(g,8.6,7,.4,1.4,WHITE,0,2.4,0);slab(g,6,5,2.2,1.4,winM,-.8,2.8,-.6);slab(g,6.6,5.6,.4,1.6,RF.feedback,-.8,5,-.6);add(g,box(2,2.2,.15),WOOD,1.4,3.9,1.95);
+     [[2.4,2.3],[3.2,.6]].forEach(([x,z])=>{add(g,cyl(.05,.05,1.4,6),0x777777,x,3.5,z);add(g,new T.ConeGeometry(.9,.45,10),M(HEX.feedback),x,4.3,z)});
+     add(g,box(.08,.8,7),glass,4.3,3.2,0);garden(g,6.6,5.6,1.6,5.4,-.8,-.6,3);return 7.6}},
+  plc:{p:[40,0,1],f:6,make:g=>{add(g,box(7.4,5.2,6),WOOD,0,2.6,0);slab(g,4,4,5.2,1.9,winM,-3.2,0,1.6);
+     slab(g,9,7,.4,1.6,RF.plc,-.6,5.2,.2);for(let i=0;i<3;i++){const p=add(g,box(1.8,.1,1.2),M(0x23364f,{roughness:.25,metalness:.3}),-2.5+i*2.2,5.95,-1);p.rotation.x=-.4}
+     garden(g,4.5,2.8,1,5.6,0,2,2);add(g,box(1.8,2.2,.2),M(HEX.plc),1.8,1.1,3.02);add(g,box(2.6,1.8,.15),winM,1.6,3.6,3.02);return 7.4}},
+  partners:{p:[5.4,0,23],f:5,rot:-.45,make:g=>{const s=new T.Shape();s.moveTo(-6,0);s.lineTo(-4.4,0);s.quadraticCurveTo(0,3.4,4.4,0);s.lineTo(6,0);s.lineTo(6,1.6);s.quadraticCurveTo(0,4.4,-6,1.6);s.lineTo(-6,0);
+     const ge=new T.ExtrudeGeometry(s,{depth:3.4,bevelEnabled:false,curveSegments:20});ge.translate(0,0,-1.7);add(g,ge,WHITE);
+     [-1.75,1.75].forEach(z=>{const sg=new T.Shape();sg.moveTo(-6,1.6);sg.quadraticCurveTo(0,4.4,6,1.6);sg.lineTo(6,2.5);sg.quadraticCurveTo(0,5.3,-6,2.5);sg.lineTo(-6,1.6);const gg=new T.ExtrudeGeometry(sg,{depth:.08,bevelEnabled:false,curveSegments:20});gg.translate(0,0,z);const m=new T.Mesh(gg,glass);g.add(m)});
+     add(g,box(.4,9,.4),M(0xf2b51d),8.4,4.5,-2.6);add(g,box(6,.35,.35),M(0xf2b51d),6.6,9,-2.6);add(g,cyl(.03,.03,2.6,4),0x333333,4.4,7.6,-2.6);add(g,box(.6,.5,.6),M(0x8a94a6),4.4,6.1,-2.6);
+     add(g,box(3,2.6,2.6),glass,9,1.3,1.2);add(g,box(3.1,.2,2.7),WHITE,9,2.65,1.2);
+     [-.8,0,.8].forEach(z=>add(g,new T.ConeGeometry(.22,.6,10),M(0xff7a1a),6.6,.3,z));return 10.4}}};
+ Object.entries(B3).forEach(([id,o])=>{const g=new T.Group();g.position.set(...o.p);g.rotation.y=o.rot||0;g.scale.setScalar(BS);const top=o.make(g);g.traverse(c=>c.userData.go=id);scene.add(g);bld[id]={g,lift:0,y:o.p[1]};anchors[id]=V(o.p[0],top*BS+.3,o.p[2]);foot.push([o.p[0],o.p[2],o.f*BS+3])});
+ anchors.partners.set(5.4,9,23);
+ /* road bridge where the main road crosses the river */
+ {let best=null;for(let i=0;i<=200;i++){const p=road.getPointAt(i/200);for(let j=0;j<=100;j++){const q=river.getPointAt(j/100);const d=Math.hypot(p.x-q.x,p.z-q.z);if(!best||d<best.d)best={d,u:i/200,p}}}
+  const tg=road.getTangentAt(best.u),a=Math.atan2(tg.x,tg.z),g=new T.Group();g.position.set(best.p.x,0,best.p.z);g.rotation.y=a;
+  add(g,box(6.2,.5,13),WHITE,0,.45,0);add(g,box(5.4,.06,13),M(0xcfd5db),0,.73,0);[-3.1,3.1].forEach(x=>add(g,box(.12,.8,13),glass,x,1.1,0));scene.add(g)}
+ /* background architecture (not clickable) */
+ slab(scene,4.4,3.6,16,2,WOOD,-46,0,-26);slab(scene,4.2,3.6,20,1.9,WHITE,-30,0,-29);slab(scene,4,3.2,15,1.6,OFF,-12,0,-29);
+ /* skybridge */
+ const sbC=new T.CatmullRomCurve3([V(-13.6,10.6,-7),V(-6.5,12.6,-8.6),V(-.4,13.8,-9.6)]);
+ const sb=new T.Mesh(new T.TubeGeometry(sbC,24,1.05,12,false),glass);scene.add(sb);const sbf=new T.Mesh(new T.TubeGeometry(sbC,24,.35,8,false),WHITE);sbf.position.y=-.6;sbf.castShadow=true;scene.add(sbf);
+ /* monorail */
+ const mono=new T.CatmullRomCurve3([V(-54,11,-17),V(-26,11,-17.5),V(-2,11,-16.5),V(18,11,-11.5),V(34,11,-5),V(54,11,0)]);
+ const beam=new T.Mesh(new T.TubeGeometry(mono,160,.42,8,false),WHITE);beam.castShadow=true;scene.add(beam);
+ const tun=new T.Mesh(new T.TubeGeometry(mono,160,1.55,16,false),glass);tun.position.y=1.5;scene.add(tun);
+ for(let i=1;i<14;i++){const u=i/14,p=mono.getPointAt(u),t=mono.getTangentAt(u);const a=add(scene,new T.TorusGeometry(1.6,.07,6,20,Math.PI),WHITE,p.x,p.y+1.2,p.z);a.lookAt(p.x+t.x,p.y+1.2,p.z+t.z);a.rotateY(Math.PI/2)}
+ for(let i=1;i<10;i++){const p=mono.getPointAt(i/10);if(Math.abs(p.x)>47)continue;add(scene,cyl(.35,.5,p.y,12),WHITE,p.x,p.y/2,p.z)}
+ const train=[];for(let k=0;k<3;k++){const c=new T.Group();const body=add(c,slabG(3.4,1.3,1.2,.55),WHITE,0,-.6,0);body.rotation.set(0,0,0);
+   const g2=new T.Mesh(new T.BoxGeometry(3.4,1.2,1.3),WHITE);g2.visible=false;add(c,box(3,.42,1.34),winM,0,.15,0);add(c,box(3.42,.12,1.33),M(0xba0c2f),0,-.35,0);c.children[0].rotation.x=0;scene.add(c);train.push(c)}
+ train.forEach(c=>{c.children[0].geometry=new T.ExtrudeGeometry(rr(3.4,1.3,.55),{depth:1.2,bevelEnabled:true,bevelThickness:.15,bevelSize:.12,bevelSegments:3});c.children[0].geometry.translate(0,0,-.6);c.children[0].geometry.rotateX(Math.PI/2);c.children[0].position.set(0,0,0)});
+ /* cars and air taxis */
+ const pod=c=>{const g=new T.Group();g.scale.setScalar(1.25);add(g,new T.SphereGeometry(.75,16,12),WHITE).scale.set(1.5,.75,.9);add(g,new T.SphereGeometry(.5,14,10),DARK,.15,.35,0).scale.set(1.3,.8,.95);[[-.7,.42],[.7,.42],[-.7,-.42],[.7,-.42]].forEach(([x,z])=>add(g,cyl(.22,.22,.18,12),0x2a2f38,x,-.35,z).rotation.x=Math.PI/2);g.position.y=.6;scene.add(g);return g};
+ const cars=[[road,0,.0005],[road,.45,.0006],[road,.8,-.0005],[road2,.2,.0007]].map(([c,u,s])=>({c,u,s,m:pod()}));
+ const taxi=s=>{const g=new T.Group();add(g,new T.SphereGeometry(.9,16,12),WHITE).scale.set(1.5,.8,.9);add(g,new T.SphereGeometry(.62,14,10),DARK,.5,.25,0).scale.set(1.1,.8,1);const rot=[];
+   [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([x,z])=>{add(g,box(1.1,.08,.1),OFF,x*.75,.45,z*.6).rotation.y=z*x*.6;add(g,new T.TorusGeometry(.62,.07,6,20),OFF,x*1.3,.5,z*1.05).rotation.x=Math.PI/2;const r=add(g,box(1,.03,.12),0x555555,x*1.3,.52,z*1.05);rot.push(r)});
+   [-.45,.45].forEach(z=>add(g,box(1.8,.06,.06),0x888888,0,-.75,z));g.scale.setScalar(s);scene.add(g);return{g,rot}};
+ const taxis=[{t:taxi(1.5),r:28,y:22,sp:.1,o:0,cx:10,cz:-8},{t:taxi(1),r:36,y:18,sp:-.07,o:2,cx:-4,cz:0}];
+ /* trees */
+ const rnd=(()=>{let s=21;return()=>(s=s*16807%2147483647)/2147483647})();
+ const samples=[];[[river,8.5],[road,4.4],[road2,3.6],[walk,2.4]].forEach(([c,w])=>{for(let i=0;i<=80;i++){const p=c.getPointAt(i/80);samples.push([p.x,p.z,w])}});
+ const blocked=(x,z)=>samples.some(([a,b,w])=>Math.hypot(x-a,z-b)<w)||foot.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)||Math.hypot(x-17,z-25)<6||(z<-27&&Math.abs(x-38)<12);
+ let n=0;const placed=[];for(let k=0;k<900&&n<42;k++){const x=(rnd()-.5)*94,z=(rnd()-.5)*66;if(blocked(x,z)||placed.some(([a,b])=>Math.hypot(x-a,z-b)<4.2))continue;placed.push([x,z]);tree(scene,x,z,1+rnd()*.5);n++}
+ for(let i=0;i<7;i++){const p=road.getPointAt(.07+i*.14);const t=road.getTangentAt(.07+i*.14);const x=p.x-t.z*3.6,z=p.z+t.x*3.6;add(scene,cyl(.05,.05,2,6),0x7a8290,x,1,z);add(scene,new T.SphereGeometry(.18,8,6),new T.MeshStandardMaterial({color:0xfff3c4,emissive:0xffd76e,emissiveIntensity:0}),x,2.1,z).userData.lamp=1}
+ /* labels */
+ const lab={},RISE=(W()||innerWidth)<600?16:22;let hover=null;Object.keys(B3).forEach(id=>{const b=document.createElement('button');b.type='button';b.className='lbl'+(id==='voices'?' big':'');b.dataset.go=id;const st=document.createElement('span');st.className='stem';b.append(st);
+  const i=document.createElement('i');i.style.background='#'+HEX[id].toString(16).padStart(6,'0');b.append(i,document.createTextNode(B[id][0]));b.setAttribute('aria-label',B[id][0]+': '+S.find(s=>s.id===id).name);
+  b.addEventListener('click',()=>location.hash=id);b.addEventListener('mouseenter',()=>hover=id);b.addEventListener('mouseleave',()=>hover=null);labelsEl.append(b);lab[id]=b});
+ /* picking */
+ const ray=new T.Raycaster(),mouse=new T.Vector2();let down=null;const groups=Object.values(bld).map(b=>b.g);
+ const pick=e=>{const r=R.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mouse,cam);const h=ray.intersectObjects(groups,true)[0];return h?h.object.userData.go:null};
+ R.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+ R.domElement.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){const id=pick(e);if(id)location.hash=id}down=null});
+ R.domElement.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)return;hover=pick(e);R.domElement.style.cursor=hover?'pointer':''});
+ R.domElement.addEventListener('pointerleave',()=>hover=null);
+ /* theme */
+ const lamps=[],blinks=[];scene.traverse(o=>{if(o.userData.lamp)lamps.push(o);if(o.userData.blink)blinks.push(o)});
+ const theme=()=>{const d=isDark();hemi.intensity=d?.28:.55;sun.intensity=d?.3:.72;sun.color.set(d?0xa9b8ff:0xfff6e8);amb.intensity=d?.06:.1;winM.emissiveIntensity=d?.85:0;winM.color.set(d?0x334156:0xa9d8dc);lamps.forEach(l=>l.material.emissiveIntensity=d?1:0)};
+ theme();new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+ $('#resetBtn').addEventListener('click',()=>{home();ctl.update()});
+ const ro=new ResizeObserver(()=>{R.setSize(W(),H());cam.aspect=W()/H();cam.updateProjectionMatrix()});ro.observe(stage);
+ /* loop */
+ const clock=new T.Clock(),v=new T.Vector3();let t=0;
+ const frame=()=>{requestAnimationFrame(frame);if(!$('#v-home').classList.contains('on'))return;const dt=Math.min(clock.getDelta(),.05);if(!RM)t+=dt;ctl.update();
+  train.forEach((c,k)=>{const u=((t*.035)-k*.045+10)%1,p=mono.getPointAt(u),q=mono.getPointAt(Math.min(u+.001,1));c.position.set(p.x,p.y+1.25,p.z);c.lookAt(q.x,p.y+1.25,q.z);c.rotateY(Math.PI/2);c.visible=Math.abs(p.x)<48.5});
+  cars.forEach(o=>{const u=((o.u+t*o.s*60)%1+1)%1,p=o.c.getPointAt(u),tg=o.c.getTangentAt(u),off=o.s>0?1:-1;o.m.position.set(p.x-tg.z*off*1.3,1,p.z+tg.x*off*1.3);o.m.rotation.y=Math.atan2(-tg.z,tg.x)+(o.s<0?Math.PI:0)});
+  taxis.forEach(o=>{const a=t*o.sp+o.o;o.t.g.position.set(o.cx+Math.cos(a)*o.r,o.y+Math.sin(t*1.5+o.o)*.4,o.cz+Math.sin(a)*o.r*.5);o.t.g.rotation.y=-a+(o.sp>0?-Math.PI/2:Math.PI/2);o.t.rot.forEach(r=>r.rotation.y+=dt*30)});
+  blades.forEach(b=>b.rotation.z+=dt*1.2);blinks.forEach(b=>b.material.emissiveIntensity=.35+.5*(Math.sin(t*3)>0?1:0));
+  Object.entries(bld).forEach(([id,b])=>{b.lift+=((hover===id?.5:0)-b.lift)*.18;b.g.position.y=b.y+b.lift;lab[id].classList.toggle('hot',hover===id)});
+  const w=W(),h=H(),L=[];Object.entries(anchors).forEach(([id,p])=>{v.copy(p);v.y+=bld[id].lift;v.project(cam);const el=lab[id];if(v.z>1){el.style.display='none';return}el.style.display='';L.push({id,el,x:(v.x+1)/2*w,by:(1-v.y)/2*h,w:el.offsetWidth,h:el.offsetHeight})});
+  L.sort((a,b)=>b.by-a.by);const placed=[];L.forEach(o=>{let y=o.by-RISE;for(let k=0;k<8;k++){const hit=placed.find(p=>Math.abs(o.x-p.x)<(o.w+p.w)/2+6&&Math.abs(y-p.y)<(o.h+p.h)/2+5);if(!hit)break;y=hit.y-(o.h+hit.h)/2-6}y=Math.max(y,o.h/2+6);o.y=y;placed.push(o);
+   o.el.style.transform=`translate(${o.x-o.w/2}px,${y-o.h/2}px)`;o.el.firstChild.style.height=Math.max(0,o.by-y-o.h/2)+'px'});
+  R.render(scene,cam)};
+ frame();
+}
+/* routing */
+function route(){const id=(location.hash||'#home').slice(1);const v=document.getElementById('v-'+id)?id:'home';
+ document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+ document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);if(a.dataset.v===v)a.scrollIntoView({block:'nearest',inline:'nearest'})});
+ window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+/* ask */
+let qs=store.get('qs',[]);
+const drawQ=()=>{$('#qList').innerHTML=qs.length?'<p class="note">Sent from this browser:</p>'+qs.map(q=>`<div class="task"><span>${esc(q.t)}</span><span class="note">${q.a?'Anonymous':esc(q.r)}</span></div>`).join(''):''};
+$('#askForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#qText').value.trim();if(!t)return;qs.unshift({t,r:$('#qRole').value,a:$('#qAnon').checked});store.set('qs',qs);$('#qText').value='';drawQ();toast('Question saved. You will get a reply by email or on the FAQ.')});
+const slots=['Mon 10:00','Mon 2:00','Tue 11:30','Wed 9:00','Wed 3:30','Thu 1:00','Fri 10:30'];
+$('#slots').innerHTML=slots.map(s=>`<button type="button" class="chip" data-s="${s}">${s}</button>`).join('');
+$('#slots').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;document.querySelectorAll('#slots .chip').forEach(c=>c.classList.toggle('on',c===b));$('#slotMsg').textContent=`Requested ${b.dataset.s}. In the live site this sends a calendar invite.`});
+
+/* remix */
+const BA=[
+ {s:'Children\'s literature',b:'Read five picture books and write a summary of each.',a:'Gather three summaries of one book (AI, publisher, a peer). Judge which best serves a 2nd grade read-aloud, then summarize what you learned from comparing them.'},
+ {s:'Read-aloud planning',b:'Write before, during and after questions for an interactive read-aloud.',a:'Write your own questions, generate a set with AI, and score both with a rubric you co-built with AI. Pick the strongest questions and justify each choice.'},
+ {s:'Lesson planning',b:'Write a lesson plan for a math standard.',a:'Ask AI for a lesson plan, then annotate it for your actual students: what fails for English learners, what you would cut, and what only you know about your class.'}];
+$('#baList').innerHTML=BA.map(x=>`<div><p class="note" style="margin:0 0 6px">${x.s}</p><div class="ba"><div class="b"><h4>Before</h4><p>${x.b}</p></div><div class="a"><h4>After the remix</h4><p>${x.a}</p></div></div></div>`).join('');
+const M={compare:['Compare','Students compare their own work with an AI version and two other sources, then defend which is best.'],critique:['Critique','Students fact-check and improve an AI draft, marking every change and why it matters for children.'],apply:['Apply','Students adapt the AI output to a real classroom context only they know: their students, their school, their community.'],reflect:['Reflect','Students write about what they learned from the activity itself, something AI cannot do for them.'],rubric:['Co-build criteria','Students ask AI what makes this kind of work excellent, refine the criteria, then apply them to their own work.']};
+let mv='compare';
+$('#moves').innerHTML=Object.entries(M).map(([k,v])=>`<button type="button" class="chip${k===mv?' on':''}" data-m="${k}">${v[0]}</button>`).join('');
+$('#moves').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;mv=b.dataset.m;document.querySelectorAll('#moves .chip').forEach(c=>c.classList.toggle('on',c===b))});
+$('#rGo').addEventListener('click',()=>{const t=$('#rTask').value.trim();if(!t){$('#rOut').innerHTML='<p class="note">Describe your assignment first.</p>';return}
+ $('#rOut').innerHTML=`<div class="ba" style="margin-top:16px"><div class="b"><h4>Your assignment</h4><p>${esc(t)}</p></div><div class="a"><h4>${M[mv][0]} remix</h4><p>${M[mv][1]}</p><p class="note" style="margin-top:8px">Keep the same learning outcome. Ask: what thinking does this free time make room for?</p></div></div><p class="note">Prototype uses fixed templates. The live version could draft a tailored remix and offer a 1:1 follow up.</p>`});
+
+/* prompts */
+const P=[
+ {t:'Step 1: First prompt',p:'Create a rubric for a 3rd grade persuasive writing assignment.',r:'AI returned a generic four-level rubric with vague language like "good organization".',j:'Too general. It did not know my students or my standard.'},
+ {t:'Step 2: Add context',p:'Revise for Indiana standard 3.W.1. Students are new to opinion writing; about a third are English learners. Use student-friendly "I can" language.',r:'Much closer: concrete criteria and kid-friendly wording.',j:'Better, but it weighted spelling as heavily as reasoning.'},
+ {t:'Step 3: Push back',p:'Reasoning and evidence should count for half the score. Conventions should be the smallest category. Show an example of each level for "reasons".',r:'Rebalanced weights and added sample sentences for each level.',j:'The examples helped. Two of them were unrealistic for 8 year olds, so I rewrote them myself.'},
+ {t:'Step 4: My final decision',p:'(No prompt. Human judgment.)',r:'I merged two categories, rewrote the level 2 examples, and tested the rubric on three real student papers.',j:'AI saved me about an hour. The decisions that matter most were still mine, and that is the point I want students to see.'}];
+let pi=0;
+$('#pSteps').innerHTML=P.map((_,i)=>`<button type="button" aria-label="Step ${i+1}" data-i="${i}"></button>`).join('');
+const drawP=()=>{const x=P[pi];$('#pBody').innerHTML=`<h3>${x.t}</h3><label>Prompt</label><pre>${esc(x.p)}</pre><label>What AI gave back</label><p>${x.r}</p><label>My judgment</label><p>${x.j}</p>`;
+ document.querySelectorAll('#pSteps button').forEach((b,i)=>b.classList.toggle('on',i<=pi));$('#pPrev').disabled=pi===0;$('#pNext').textContent=pi===P.length-1?'Start again':'Next step'};
+$('#pSteps').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pi=+b.dataset.i;drawP()}});
+$('#pPrev').addEventListener('click',()=>{if(pi>0){pi--;drawP()}});
+$('#pNext').addEventListener('click',()=>{pi=pi===P.length-1?0:pi+1;drawP()});
+
+/* about IN-SPARK */
+const INST=[['Ball State University','Lead institution'],['Indiana University','Partner'],['Indiana State University','Partner'],['University of Indianapolis','Partner'],['University of Southern Indiana','Partner']];
+$('#inst').innerHTML=INST.map(([n,r],i)=>`<div class="card"><span class="tag" style="background:${i?'var(--ink)':'var(--red)'}">${r}</span><h3 style="margin-top:10px">${n}</h3></div>`).join('');
+const PR=[['People first','AI supports teachers and learners; it does not replace the relationships at the heart of teaching.'],['Transparent use','Faculty and students show how and why they used AI.'],['Critical use','Every AI output gets checked, questioned and improved with human judgment.'],['No judgment','Everyone starts where they are. Questions are always welcome.']];
+$('#princ').innerHTML=PR.map(([t,d])=>`<div class="card"><h3>${t}</h3><p>${d}</p></div>`).join('');
+const LA=[['Jan','Launch meeting','Faculty from all five institutions meet to set roles and first milestones.'],['Feb','Program selection','Ball State identifies the educator preparation programs that join the first phase.'],['Feb to Apr','Communities of practice','Faculty groups form by licensure area to share ideas and examples.'],['Mar','Readiness check','Programs take part in a readiness review to see where they are starting.'],['May','First design studio','Redesign teams begin imagining what AI-ready programs could look like.']];
+$('#launch').innerHTML=LA.map(e=>`<li><time>${e[0]}</time><div><h3 style="margin:0 0 4px">${e[1]}</h3><p style="margin:0;color:var(--soft)">${e[2]}</p></div></li>`).join('');
+/* human sort */
+const T=[['Drafting a first version of a rubric','ai'],['Noticing a child is having a hard day','hu'],['Generating leveled reading passages','ai'],['Building trust with a family','hu'],['Translating a newsletter for families','ai'],['Deciding what this class needs next','hu'],['Creating practice problems','ai'],['Comforting a student after a conflict','hu'],['Summarizing assessment data','ai'],['Inspiring a love of reading','hu']];
+let place={};
+const drawS=()=>{const card=(i,a)=>`<div class="task"><span>${T[i][0]}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${a}</span></div>`;
+ $('#pool').innerHTML=T.map((_,i)=>place[i]?'':card(i,`<button class="chip" data-p="${i}" data-to="ai" type="button">AI</button><button class="chip" data-p="${i}" data-to="hu" type="button">Human</button>`)).join('')||'<p class="note">All sorted.</p>';
+ ['ai','hu'].forEach(b=>{$(b==='ai'?'#binAI':'#binHu').innerHTML=T.map((_,i)=>place[i]===b?card(i,`<button class="chip" data-p="${i}" data-to="" type="button" aria-label="Move back">Undo</button>`):'').join('')||'<p class="note">Nothing here yet.</p>'})};
+document.querySelector('#v-human').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;if(b.dataset.to)place[b.dataset.p]=b.dataset.to;else delete place[b.dataset.p];$('#sMsg').textContent='';drawS()});
+$('#sReveal').addEventListener('click',()=>{T.forEach((t,i)=>place[i]=t[1]);drawS();$('#sMsg').textContent='A suggested view: AI takes on routine preparation. Relationships, care and professional judgment stay with you. Many tasks are really both, which is a great PLC discussion.'});
+$('#sReset').addEventListener('click',()=>{place={};$('#sMsg').textContent='';drawS()});
+
+/* feedback flow */
+const F=[['Student submits','Work arrives as usual. Expectations about AI use are stated up front.'],['AI drafts, you review','AI suggests strengths and next steps. You check, correct and add what only you see.'],['You deliver it personally','A short conference, voice note or written note in your own words. Students get speed and a real person.']];
+$('#flow').innerHTML=F.map((f,i)=>`<div class="card"><h3><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="${i===2?'var(--red)':'var(--blue)'}"/><text x="15" y="20" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">${i+1}</text></svg>${f[0]}</h3><p>${f[1]}</p></div>`).join('');
+$('#copyScript').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#script').textContent);toast('Copied')}catch(e){toast('Copy is not available here. Select the text instead.')}});
+
+/* plc */
+const E=[['Jan 19','AI update: getting started','A short note on one AI tool or idea faculty can try this week.'],['Feb 2','AI update: redesigning one assignment','A before and after example from a Ball State course.'],['Feb 16','Community of practice: elementary education','First meeting of the elementary education group.'],['Mar 2','AI update: feedback that stays human','Using AI to speed up feedback while keeping it personal.'],['Mar 30','Community of practice: share-out','Groups share early ideas across licensure areas.'],['Apr 27','Spring reflection','What worked this spring and what comes next in the first design studio.']];
+$('#sched').innerHTML=E.map(e=>`<li><time>${e[0]}</time><div><h3 style="margin:0 0 4px">${e[1]}</h3><p style="margin:0;color:var(--soft)">${e[2]}</p></div></li>`).join('');
+
+/* partners */
+const PL=[['Five campuses','Ball State, Indiana University, Indiana State, UIndy and USI work as one network.'],['Learning Hub','A shared place for templates, examples and lessons learned across programs.'],['Communities of practice','Faculty across campuses meet by licensure area to learn from one another.'],['Design studios','Redesign teams move through studios that turn ideas into program changes.']];
+$('#play').innerHTML=PL.map(p=>`<div class="card"><h3>${p[0]}</h3><p>${p[1]}</p></div>`).join('');
+
+drawQ();drawP();drawS();route();
+}
+</script>
+</body>
+</html>
